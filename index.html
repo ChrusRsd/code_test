@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вкусно и Сытно — Домашняя кухня от Петимат</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Marck+Script&family=Montserrat:wght@300;400;700&display=swap');
+
+        /* Плавная прокрутка для всего документа */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Темы */
+        :root {
+            --bg-color: #0f172a;
+            --text-color: #f8fafc;
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --section-bg: #0f172a;
+            --section-alt-bg: #1e293b;
+            --nav-bg: rgba(15, 23, 42, 0.8);
+        }
+
+        .light-theme {
+            --bg-color: #fdf2f8;
+            --text-color: #1e293b;
+            --card-bg: rgba(255, 255, 255, 0.7);
+            --section-bg: #fdf2f8;
+            --section-alt-bg: #ffffff;
+            --nav-bg: rgba(255, 255, 255, 0.8);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        /* Кастомизация scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, #ec4899, #be185d);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f472b6;
+        }
+
+        .cursive {
+            font-family: 'Marck Script', cursive;
+        }
+
+        .hero-gradient {
+            background: linear-gradient(to bottom, rgba(15, 23, 42, 0.2), var(--bg-color));
+        }
+
+        .snow-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        .card-blur {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(236, 72, 153, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.5s ease;
+        }
+
+        .card-blur:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px -10px rgba(236, 72, 153, 0.3);
+        }
+
+        .pink-text {
+            color: #f472b6;
+        }
+
+        .btn-festive {
+            background: linear-gradient(45deg, #be185d, #9d174d);
+            transition: all 0.3s ease;
+        }
+
+        .btn-festive:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(190, 24, 93, 0.6);
+        }
+
+        /* Анимация кнопки темы */
+        .theme-toggle-btn {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            border-radius: 20px;
+            background: #334155;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            padding: 5px;
+            transition: background 0.3s ease;
+        }
+        .light-theme .theme-toggle-btn {
+            background: #f472b6;
+        }
+        .theme-toggle-circle {
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        .light-theme .theme-toggle-circle {
+            transform: translateX(28px);
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) translateX(0); }
+            100% { transform: translateY(110vh) translateX(20px); }
+        }
+
+        .snowflake {
+            position: absolute;
+            color: #ec4899;
+            opacity: 0.4;
+            user-select: none;
+            pointer-events: none;
+            animation: fall linear infinite;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        section {
+            transition: background-color 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="snow-container" class="snow-overlay"></div>
+
+    <nav class="fixed w-full z-40 backdrop-blur-md border-b border-pink-500/20 transition-colors duration-500" style="background: var(--nav-bg);">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="text-2xl font-bold pink-text cursive">Вкусно и Сытно</div>
+            <div class="hidden md:flex space-x-8">
+                <a href="#about" class="hover:text-pink-400 transition">О нас</a>
+                <a href="#menu" class="hover:text-pink-400 transition">Прайс-лист</a>
+                <a href="#contacts" class="hover:text-pink-400 transition">Заказать</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="theme-toggle-btn" onclick="toggleTheme()">
+                    <div class="theme-toggle-circle">
+                        <i id="theme-icon" class="fas fa-moon text-slate-800"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="relative min-h-screen flex items-center justify-center pt-16 overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img id="owners-img" src="https://images.unsplash.com/photo-1550966841-396ad886fe5c?auto=format&fit=crop&q=80&w=1600" alt="Петимат - Вкусно и Сытно" class="w-full h-full object-cover brightness-50">
+            <div class="absolute inset-0 hero-gradient"></div>
+        </div>
+
+        <div class="relative z-10 text-center px-4 max-w-4xl">
+            <div class="mb-6 inline-block px-4 py-1 border border-pink-500/50 rounded-full text-pink-400 text-sm tracking-widest uppercase bg-pink-500/10 backdrop-blur-sm">
+                Домашняя кухня от Петимат
+            </div>
+            <h1 class="text-5xl md:text-7xl font-bold mb-6 cursive">Вкусно и Сытно</h1>
+            <p class="text-xl md:text-2xl mb-8 font-light italic">
+                Традиции, нежность и праздничный уют в каждом блюде.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="#menu" class="btn-festive text-white px-12 py-4 rounded-xl font-bold text-lg">Смотреть прайс</a>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce">
+            <i class="fas fa-chevron-down text-2xl text-pink-500"></i>
+        </div>
+    </header>
+
+    <section id="about" class="py-24 px-4 reveal" style="background-color: var(--section-bg);">
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center gap-12">
+            <div class="md:w-1/2">
+                <h2 class="text-4xl font-bold mb-6 cursive text-pink-500">История Петимат</h2>
+                <p class="leading-relaxed mb-4">
+                    Добро пожаловать в мир настоящей домашней кухни! Меня зовут Петимат, и я готовлю для вас с той же любовью, что и для своей семьи. Каждое блюдо — это ручная работа из отборных продуктов.
+                </p>
+                <p class="leading-relaxed">
+                    Мы находимся в Балашихе и предоставляем частичку домашнего тепла прямо к вашему столу. Качество и свежесть — наши главные принципы. Насчет доставки уточняйте у менеджера.
+                </p>
+                <div class="mt-8 grid grid-cols-2 gap-4">
+                    <div class="p-4 card-blur rounded-lg text-center">
+                        <div class="text-3xl font-bold pink-text mb-1">Ручная</div>
+                        <div class="text-xs uppercase tracking-tighter opacity-70">лепка</div>
+                    </div>
+                    <div class="p-4 card-blur rounded-lg text-center">
+                        <div class="text-3xl font-bold pink-text mb-1">Свежие</div>
+                        <div class="text-xs uppercase tracking-tighter opacity-70">продукты</div>
+                    </div>
+                </div>
+            </div>
+            <div class="md:w-1/2 relative">
+                <div class="absolute -top-4 -left-4 w-24 h-24 bg-pink-600/20 rounded-full blur-3xl"></div>
+                <img src="https://images.unsplash.com/photo-1544148103-0773bf10d330?auto=format&fit=crop&q=80&w=800" alt="Уютная кухня" class="rounded-2xl shadow-2xl relative z-10 border border-pink-500/10">
+            </div>
+        </div>
+    </section>
+
+    <section id="menu" class="py-24 px-4 relative overflow-hidden" style="background-color: var(--section-alt-bg);">
+        <div class="absolute top-0 right-0 w-64 opacity-5 rotate-12 pointer-events-none">
+            <i class="fas fa-heart text-9xl text-pink-500"></i>
+        </div>
+
+        <div class="max-w-6xl mx-auto relative z-10">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-4xl font-bold mb-4 cursive">Прайс-лист</h2>
+                <div class="w-24 h-1 bg-gradient-to-r from-pink-500 to-amber-500 mx-auto rounded-full"></div>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Полуфабрикаты -->
+                <div class="space-y-6 card-blur p-6 rounded-2xl reveal">
+                    <h3 class="text-xl font-bold text-pink-400 border-b border-pink-500/20 pb-2">Полуфабрикаты (кг)</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm"><span>Манты</span><span class="pink-text font-bold">850₽</span></div>
+                        <div class="flex justify-between text-sm"><span>Курзе с мясом</span><span class="pink-text font-bold">1000₽</span></div>
+                        <div class="flex justify-between text-sm"><span>Пельмени</span><span class="pink-text font-bold">850₽</span></div>
+                        <div class="flex justify-between text-sm"><span>Вареники с картошкой</span><span class="pink-text font-bold">550₽</span></div>
+                        <div class="flex justify-between text-sm"><span>С грибами/луком</span><span class="pink-text font-bold">от 600₽</span></div>
+                        <div class="flex justify-between text-sm"><span>Галушки (пшенич/кукур)</span><span class="pink-text font-bold">500-600₽</span></div>
+                        <div class="flex justify-between text-sm"><span>Сырники</span><span class="pink-text font-bold">900₽</span></div>
+                        <div class="flex justify-between text-sm"><span>Голубцы/Перец/Тефтели</span><span class="pink-text font-bold">1100₽</span></div>
+                        <div class="flex justify-between text-sm"><span>Долма</span><span class="pink-text font-bold">1200₽</span></div>
+                        <div class="flex justify-between text-sm"><span>Котлеты (мясо/кур)</span><span class="pink-text font-bold">1100/1000₽</span></div>
+                    </div>
+                </div>
+
+                <!-- Готовые блюда -->
+                <div class="space-y-6 card-blur p-6 rounded-2xl reveal">
+                    <h3 class="text-xl font-bold text-pink-400 border-b border-pink-500/20 pb-2">Готовые блюда</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm"><span>Манты (10 шт)</span><span class="pink-text font-bold">500₽</span></div>
+                        <div class="flex justify-between text-sm"><span>Галушки с мясом/кур</span><span class="pink-text font-bold">850/650₽</span></div>
+                        <div class="flex justify-between text-sm"><span>Курица жареная (кг)</span><span class="pink-text font-bold">750₽</span></div>
+                        <div class="flex justify-between text-sm"><span>Хингалш (тыква)</span><span class="pink-text font-bold">300₽/шт</span></div>
+                        <div class="flex justify-between text-sm"><span>Чуду (слоеное)</span><span class="pink-text font-bold">700₽/шт</span></div>
+                        <div class="flex justify-between text-sm"><span>Осет. пирог (мясо/кар)</span><span class="pink-text font-bold">1000₽/кг</span></div>
+                        <div class="flex justify-between text-sm"><span>Беляши/Чебуреки</span><span class="pink-text font-bold">100/150₽</span></div>
+                        <div class="flex justify-between text-sm"><span>Блины сладкие (кг)</span><span class="pink-text font-bold">800₽</span></div>
+                        <div class="flex justify-between text-sm"><span>Блины с начинкой</span><span class="pink-text font-bold">40₽/шт</span></div>
+                    </div>
+                </div>
+
+                <!-- Консервация -->
+                <div class="space-y-6 card-blur p-6 rounded-2xl reveal">
+                    <h3 class="text-xl font-bold text-pink-400 border-b border-pink-500/20 pb-2">Заготовки и Салаты</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm"><span>Помидоры (3л/2л/1.5л)</span><span class="pink-text font-bold">650/550/450₽</span></div>
+                        <div class="flex justify-between text-sm"><span>Аджика (0.7/0.5л)</span><span class="pink-text font-bold">400/350₽</span></div>
+                        <div class="flex justify-between text-sm"><span>Лечо (1л/0.7л)</span><span class="pink-text font-bold">500/400₽</span></div>
+                        <div class="flex justify-between text-sm"><span>Лысые помидоры (3л)</span><span class="pink-text font-bold">700₽</span></div>
+                        <div class="flex justify-between text-sm"><span>Салат из зел. помир.</span><span class="pink-text font-bold">500₽</span></div>
+                        <div class="flex justify-between text-sm"><span>Капуста кор./груз. (кг)</span><span class="pink-text font-bold">500₽</span></div>
+                        <div class="flex justify-between text-sm"><span>Квашеная капуста (кг)</span><span class="pink-text font-bold">250₽</span></div>
+                        <div class="flex justify-between text-sm"><span>Компоты (3л)</span><span class="pink-text font-bold">550₽</span></div>
+                        <div class="flex justify-between text-sm"><span>Варенья в ассорт.</span><span class="pink-text font-bold italic">уточняйте</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-16 p-8 card-blur rounded-2xl border-dashed border-2 border-pink-500/30 text-center reveal">
+                <p class="text-xl italic text-pink-400 font-bold mb-2">Важная информация:</p>
+                <p class="text-lg">Большие заказы принимаются предварительно за 2-3 дня!</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="contacts" class="py-24 px-4 border-t border-pink-500/10 reveal" style="background-color: var(--section-bg);">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-3xl font-bold mb-8 cursive text-pink-500">Заказать у Петимат</h2>
+            <p class="opacity-70 mb-12">Для оформления заказа или уточнения наличия товара, пишите напрямую в Telegram или вступайте в наш чат.</p>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <a href="https://t.me/vkysno1sitno" target="_blank" class="p-8 card-blur rounded-2xl hover:bg-pink-500/5 transition flex flex-col items-center">
+                    <i class="fab fa-telegram text-5xl text-pink-400 mb-4"></i>
+                    <h4 class="text-xl font-bold mb-2">Наш чат</h4>
+                    <p class="opacity-60">@vkysno1sitno</p>
+                </a>
+                <a href="https://t.me/petmat73" target="_blank" class="p-8 card-blur rounded-2xl hover:bg-pink-500/5 transition flex flex-col items-center border border-pink-500/30">
+                    <i class="fas fa-paper-plane text-5xl text-pink-500 mb-4"></i>
+                    <h4 class="text-xl font-bold mb-2">Сделать заказ</h4>
+                    <p class="opacity-60">@petmat73</p>
+                </a>
+            </div>
+
+            <div class="mt-12 space-y-4 opacity-80">
+                <div class="flex items-center justify-center space-x-2">
+                    <i class="fas fa-map-marker-alt text-pink-500"></i>
+                    <span>Московская область, г. Балашиха, ул. Соловьёва, д. 4</span>
+                </div>
+                <div class="flex items-center justify-center space-x-2">
+                    <i class="fas fa-clock text-pink-500"></i>
+                    <span>Время приема заказов: с 7:00 до 23:00</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-12 bg-slate-950 text-center text-slate-500 border-t border-pink-500/10">
+        <p class="cursive text-2xl mb-2 text-pink-300">Вкусно и Сытно</p>
+        <p>&copy; 2024–2025. Домашняя кухня от Петимат. С любовью!</p>
+    </footer>
+
+    <script>
+        // Переключение тем
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            body.classList.toggle('light-theme');
+            
+            if (body.classList.contains('light-theme')) {
+                icon.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                icon.classList.replace('fa-sun', 'fa-moon');
+            }
+        }
+
+        // Снежинки
+        function createSnowflake() {
+            const container = document.getElementById('snow-container');
+            if (!container) return;
+            const snowflake = document.createElement('div');
+            const size = Math.random() * 5 + 2;
+            const duration = Math.random() * 5 + 8;
+            const startX = Math.random() * window.innerWidth;
+            
+            snowflake.innerHTML = '❄';
+            snowflake.classList.add('snowflake');
+            snowflake.style.left = startX + 'px';
+            snowflake.style.fontSize = size + 'px';
+            snowflake.style.animationDuration = duration + 's';
+            snowflake.style.opacity = Math.random() * 0.5 + 0.2;
+
+            container.appendChild(snowflake);
+
+            setTimeout(() => {
+                snowflake.remove();
+            }, duration * 1000);
+        }
+
+        setInterval(createSnowflake, 300);
+
+        // Анимация появления при скролле
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 100;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+
+        window.addEventListener("scroll", reveal);
+        window.addEventListener('load', reveal);
+    </script>
+</body>
+</html>
